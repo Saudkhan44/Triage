@@ -6,6 +6,7 @@ from app.config import Settings, get_settings
 from app.llm import GroqClient, RetryingClient
 from app.logging_config import setup_logging
 from app.middleware import RequestContextMiddleware
+from fastapi.middleware.cors import CORSMiddleware
 from app.routes.triage import router as triage_router
 from app.security import BodySizeLimitMiddleware, build_security
 
@@ -30,7 +31,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Added first = innermost. The last one added runs first on the way in.
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_body_bytes)
     app.add_middleware(RequestContextMiddleware)   # request id + one log line per request
-
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+        ],
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=[
+            "Content-Type",
+            "X-API-Key",
+        ],
+        expose_headers=["X-Request-ID", "Retry-After"],
+    )
+    
     @app.get("/health", tags=["system"])
     async def health() -> dict:
         return {
