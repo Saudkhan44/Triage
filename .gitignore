@@ -1,0 +1,7 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+# Eval run outputs (the report in docs/ is the one we keep)
+evals/results/

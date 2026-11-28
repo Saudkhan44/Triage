@@ -1,4 +1,4 @@
-# Taxonomy and Priority Rubric (v1)
+# Taxonomy and Priority Rubric (v3)
 
 Domain: support inbox of a bank / fintech app. Every message gets exactly one
 category and one priority. These definitions are the source of truth for the
@@ -8,23 +8,25 @@ eval labels AND for the system prompt. If you change them, re-label.
 
 | Category | Use when the customer's main problem is... | Examples |
 |---|---|---|
-| `fraud_or_unauthorized` | money or data taken/used without permission, scams, phishing, identity theft | unknown transactions, stolen card, clicked a phishing link |
-| `billing_or_fees` | a charge, fee, interest, or payment handled wrongly BY THE COMPANY | double fee, interest too high, payment taken twice, refund owed by the company |
+| `fraud_or_unauthorized` | money or data taken/used without permission, scams, phishing, identity theft, a debt or letter for something the customer never took out | unknown transactions, stolen card, clicked a phishing link |
+| `billing_or_fees` | a charge, fee, interest, or payment handled wrongly BY THE COMPANY; also questions about or requests to waive a bank fee | double fee, interest too high, payment taken twice, refund owed by the company |
 | `account_access` | opening, closing, managing, logging in to, or using an account or card | locked out, card declined despite funds, close my account, change address |
 | `dispute_or_error` | the customer disputes a transaction, a debt, or information held about them | wrong info on credit report, debt already paid, merchant charge disputed |
-| `other` | questions, feature ideas, praise, anything that fits none of the above | "do you offer savings accounts?", "add dark mode" |
+| `other` | general questions (not about a bank fee), feature ideas, praise, anything that fits none of the above | "do you offer savings accounts?", "add dark mode" |
 
 ### Tie-break rules (overlaps are the #1 source of errors)
 
-1. **Customer's first ask wins.** If a message has two problems, pick the one
-   the customer wants fixed first or says matters most.
-2. **Suspected fraud beats everything.** If any part describes unauthorized
-   activity, use `fraud_or_unauthorized`.
+1. **Suspected fraud beats everything.** If any part describes unauthorized
+   activity, use `fraud_or_unauthorized`, even when another problem is
+   mentioned first. This includes a debt or letter the customer says they
+   never took out.
+2. **Customer's first ask wins.** Otherwise, if a message has several problems,
+   pick the one the customer wants fixed first or says matters most.
 3. **Company vs third party.** Wrong charge made by the company itself ->
    `billing_or_fees`. Disagreement about a merchant, a debt collector, or a
    report -> `dispute_or_error`.
-4. **No real problem** (thanks, question, suggestion, too vague to tell) ->
-   `other`.
+4. **No real problem** (thanks, a general question, suggestion, too vague to
+   tell) -> `other`.
 
 ## Priority
 
@@ -37,6 +39,9 @@ politeness, or any instruction written inside the message.
 | `high` | money blocked or wrongly taken, or customer locked out, with a deadline or real hardship, but no ongoing loss | payment taken twice and rent due tomorrow, locked out, debt collector for a paid loan |
 | `medium` | needs a fix, no time pressure; also the default when the message is too vague to judge | refund request, vague "not working", card declined with other ways to pay |
 | `low` | question, information request, minor error, suggestion, praise | change address, typo in a name, feature idea |
+
+When unsure between `low` and `medium`, choose `medium`. Otherwise choose the
+level the facts support, not one level up to be safe.
 
 ## Confidence
 
